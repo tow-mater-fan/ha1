@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juno Beach: Canada's D-Day — Online Museum Exhibit</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1410;
+  --parchment: #f5edd8;
+  --parchment-dark: #e8d9b8;
+  --khaki: #8b7355;
+  --khaki-light: #b5976e;
+  --rust: #7a2e1a;
+  --navy: #0e1c26;
+  --navy2: #172533;
+  --sand: #d4b896;
+  --gold: #c9962a;
+  --white: #fdfaf4;
+  --muted: #6b5e4e;
+  --red: #8b1a1a;
+  --border: rgba(139,115,85,0.2);
+  --slide-w: 100vw;
+  --slide-h: 100vh;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%; width: 100%;
+  overflow: hidden;
+  background: var(--navy);
+  font-family: 'Source Serif 4', Georgia, serif;
+  color: var(--parchment);
+}
+
+/* ── INTRO ── */
+#intro {
+  position: fixed; inset: 0; z-index: 200;
+  background: var(--navy);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 2rem;
+}
+#intro .medal {
+  font-size: 3rem;
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: riseUp 1s ease 0.3s forwards;
+}
+#intro .overline {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.5em;
+  font-size: 0.75rem;
+  color: var(--gold);
+  margin-bottom: 1rem;
+  opacity: 0;
+  animation: riseUp 0.9s ease 0.6s forwards;
+}
+#intro h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--white);
+  opacity: 0;
+  animation: riseUp 0.9s ease 0.9s forwards;
+}
+#intro h1 em { color: var(--gold); font-style: italic; }
+#intro .rule {
+  width: 120px; height: 1px;
+  background: linear-gradient(to right, transparent, var(--khaki-light), transparent);
+  margin: 1.5rem auto;
+  opacity: 0;
+  animation: riseUp 0.6s ease 1.1s forwards;
+}
+#intro .datestamp {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.3em;
+  color: var(--sand);
+  font-size: 1rem;
+  opacity: 0;
+  animation: riseUp 0.6s ease 1.2s forwards;
+}
+#intro p {
+  max-width: 480px;
+  margin: 1rem auto 0;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: rgba(212,184,150,0.75);
+  font-style: italic;
+  opacity: 0;
+  animation: riseUp 0.6s ease 1.4s forwards;
+}
+#intro .enter-btn {
+  margin-top: 2.5rem;
+  padding: 0.85rem 3rem;
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.3em;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  opacity: 0;
+  animation: riseUp 0.6s ease 1.7s forwards;
+}
+#intro .enter-btn:hover { background: var(--gold); color: var(--navy); }
+#intro.out { opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+
+/* ── EXHIBIT SHELL ── */
+#exhibit {
+  display: none;
+  position: fixed; inset: 0;
+}
+#exhibit.on { display: block; }
+
+/* ── TOP CHROME ── */
+#topbar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 50;
+  height: 44px;
+  background: rgba(14,28,38,0.96);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 1.5rem;
+  backdrop-filter: blur(8px);
+}
+#topbar .museum-id {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.25em;
+  color: var(--gold);
+  font-size: 0.8rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+#topbar .museum-id span { color: rgba(212,184,150,0.5); }
+#topbar .slide-info {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.15em;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+#topbar .slide-info em { color: var(--khaki-light); }
+#topbar .exhibit-title {
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  font-style: italic;
+}
+
+/* ── SLIDE AREA ── */
+#slideArea {
+  position: absolute;
+  top: 44px; bottom: 56px;
+  left: 0; right: 0;
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute; inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  overflow: hidden;
+}
+.slide.active { opacity: 1; pointer-events: all; }
+
+/* ── SLIDE SCROLLABLE BODY ── */
+.s-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--khaki) var(--navy2);
+}
+.s-scroll::-webkit-scrollbar { width: 3px; }
+.s-scroll::-webkit-scrollbar-thumb { background: var(--khaki); }
+
+/* ── LAYOUT: FULL BLEED IMAGE ── */
+.lay-hero {
+  height: 100%;
+  position: relative;
+  display: flex; align-items: flex-end;
+}
+.lay-hero .bg {
+  position: absolute; inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+.lay-hero .overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(10,20,28,0.97) 0%, rgba(10,20,28,0.5) 50%, rgba(10,20,28,0.15) 100%);
+}
+.lay-hero .h-content {
+  position: relative; z-index: 2;
+  padding: 2rem 3rem;
+  max-width: 900px;
+}
+
+/* ── LAYOUT: MAGAZINE SPLIT ── */
+.lay-split {
+  display: flex;
+  height: 100%;
+}
+.lay-split .img-col {
+  width: 48%;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.lay-split .img-col img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: sepia(0.2) brightness(0.8);
+  display: block;
+}
+.lay-split .img-col .photo-credit {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(10,20,28,0.85);
+  padding: 0.4rem 0.8rem;
+  font-size: 0.62rem;
+  color: rgba(212,184,150,0.6);
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+}
+.lay-split .txt-col {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2rem 2.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--khaki) var(--navy2);
+  background: var(--navy);
+}
+
+/* ── LAYOUT: DOCUMENT ── */
+.lay-doc {
+  background: var(--navy);
+}
+.lay-doc .doc-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 2.5rem 3rem;
+}
+
+/* ── LAYOUT: GALLERY ── */
+.lay-gallery {
+  background: var(--navy);
+}
+.lay-gallery .gal-inner {
+  padding: 1.5rem 2rem 3rem;
+}
+
+/* ── TYPOGRAPHY ── */
+.overline-sm {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.4em;
+  font-size: 0.68rem;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+  display: block;
+  text-transform: uppercase;
+}
+.slide-h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 3.5vw, 3rem);
+  font-weight: 900;
+  line-height: 1.08;
+  color: var(--white);
+  margin-bottom: 0.9rem;
+}
+.slide-h1 em { color: var(--gold); font-style: italic; }
+.slide-h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--white);
+  margin-bottom: 0.8rem;
+}
+.slide-h2 em { color: var(--gold); font-style: italic; }
+.body-text {
+  font-size: 0.88rem;
+  line-height: 1.85;
+  color: rgba(212,184,150,0.85);
+  margin-bottom: 0.9rem;
+  font-weight: 300;
+}
+.caption-text {
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: rgba(212,184,150,0.55);
+  font-style: italic;
+  margin-top: 0.4rem;
+}
+
+/* ── ARTIFACT FRAME ── */
+.artifact {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 1.2rem 0;
+  background: rgba(23,37,51,0.5);
+}
+.artifact-header {
+  background: rgba(139,115,85,0.12);
+  border-bottom: 1px solid var(--border);
+  padding: 0.45rem 0.9rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.artifact-header .type-badge {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.2em;
+  font-size: 0.6rem;
+  color: var(--gold);
+  border: 1px solid rgba(201,150,42,0.3);
+  padding: 0.1rem 0.5rem;
+  border-radius: 1px;
+}
+.artifact-header .artifact-title {
+  font-size: 0.72rem;
+  color: var(--khaki-light);
+  letter-spacing: 0.04em;
+}
+.artifact-body { padding: 0.9rem 1rem; }
+
+/* ── ARCHIVAL PHOTO ── */
+.arch-photo {
+  position: relative;
+  margin: 1rem 0;
+  background: #000;
+  overflow: hidden;
+}
+.arch-photo img {
+  width: 100%;
+  display: block;
+  filter: sepia(0.15) brightness(0.88);
+  transition: filter 0.3s;
+}
+.arch-photo:hover img { filter: sepia(0.08) brightness(0.95); }
+.arch-photo .photo-label {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(10,20,28,0.88);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.65rem;
+  color: rgba(212,184,150,0.7);
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  border-top: 1px solid rgba(139,115,85,0.2);
+}
+.arch-photo .source-ref {
+  color: var(--gold);
+  opacity: 0.8;
+}
+
+/* ── QUOTE ── */
+.pull-quote {
+  border-left: 3px solid var(--rust);
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+  background: rgba(122,46,26,0.08);
+}
+.pull-quote blockquote {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--parchment);
+}
+.pull-quote cite {
+  display: block;
+  margin-top: 0.6rem;
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-style: normal;
+  letter-spacing: 0.05em;
+}
+
+/* ── STATS GRID ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+.stats.s3 { grid-template-columns: repeat(3, 1fr); }
+.stats.s2 { grid-template-columns: repeat(2, 1fr); }
+.stat {
+  background: rgba(139,115,85,0.08);
+  border: 1px solid rgba(139,115,85,0.15);
+  padding: 0.8rem 0.7rem;
+  text-align: center;
+}
+.stat .n {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--gold);
+  line-height: 1;
+}
+.stat .l {
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 0.25rem;
+}
+
+/* ── TIMELINE ── */
+.timeline { margin: 1rem 0; }
+.tl {
+  display: flex; gap: 0.8rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(139,115,85,0.1);
+}
+.tl:last-child { border-bottom: none; }
+.tl-t {
+  font-family: 'Bebas Neue', sans-serif;
+  color: var(--gold);
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  min-width: 52px;
+  padding-top: 0.1rem;
+}
+.tl-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--khaki);
+  margin-top: 0.35rem;
+  flex-shrink: 0;
+}
+.tl-c h4 { font-size: 0.82rem; color: var(--parchment); margin-bottom: 0.1rem; font-weight: 600; }
+.tl-c p { font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
+
+/* ── REGIMENT CARD ── */
+.regt-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+.regt-card {
+  background: rgba(23,37,51,0.7);
+  border: 1px solid var(--border);
+  padding: 1rem;
+  transition: border-color 0.2s;
+}
+.regt-card:hover { border-color: var(--khaki); }
+.regt-card h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.9rem;
+  color: var(--khaki-light);
+  margin-bottom: 0.6rem;
+  line-height: 1.3;
+}
+.regt-row {
+  display: flex; justify-content: space-between;
+  font-size: 0.7rem;
+  padding: 0.2rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: var(--muted);
+}
+.regt-row:last-child { border: none; }
+.regt-row span:last-child { color: var(--parchment); }
+
+/* ── DEFENCE GRID ── */
+.def-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+.def-item {
+  background: rgba(122,46,26,0.1);
+  border: 1px solid rgba(122,46,26,0.2);
+  padding: 0.9rem;
+}
+.def-item h4 {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.15em;
+  color: var(--rust);
+  font-size: 0.85rem;
+  margin-bottom: 0.35rem;
+}
+.def-item p { font-size: 0.75rem; line-height: 1.6; color: rgba(212,184,150,0.7); }
+
+/* ── ANALYSIS BOX ── */
+.analysis {
+  background: rgba(139,115,85,0.07);
+  border-left: 3px solid var(--khaki);
+  padding: 0.9rem 1rem;
+  margin: 1rem 0;
+}
+.analysis .al {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.25em;
+  font-size: 0.62rem;
+  color: var(--khaki-light);
+  margin-bottom: 0.35rem;
+}
+.analysis p {
+  font-size: 0.82rem;
+  line-height: 1.75;
+  color: rgba(212,184,150,0.8);
+  font-style: italic;
+}
+
+/* ── PHOTO GALLERY GRID ── */
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.photo-grid.g2 { grid-template-columns: repeat(2, 1fr); }
+.pg-item {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4/3;
+  background: #0a141c;
+  cursor: pointer;
+}
+.pg-item img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: sepia(0.2) brightness(0.82);
+  transition: all 0.3s;
+}
+.pg-item:hover img { filter: sepia(0.08) brightness(0.95); transform: scale(1.03); }
+.pg-item .pg-cap {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(10,20,28,0.9);
+  padding: 0.35rem 0.5rem;
+  font-size: 0.6rem;
+  color: rgba(212,184,150,0.7);
+  line-height: 1.35;
+  transform: translateY(100%);
+  transition: transform 0.25s;
+}
+.pg-item:hover .pg-cap { transform: translateY(0); }
+
+/* ── STAMP ── */
+.stamp {
+  display: inline-block;
+  border: 2px solid var(--khaki);
+  color: var(--khaki);
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.2em;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.68rem;
+  margin: 0 0.3rem 0.5rem 0;
+}
+.stamp.classified { border-color: var(--red); color: var(--red); }
+
+/* ── SOURCE TAG ── */
+.src-tag {
+  font-size: 0.65rem;
+  color: rgba(107,94,78,0.85);
+  letter-spacing: 0.05em;
+  margin-top: 1rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid rgba(139,115,85,0.15);
+  line-height: 1.5;
+}
+
+/* ── TWO COL ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media (max-width: 680px) {
+  .two-col { grid-template-columns: 1fr; }
+  .lay-split { flex-direction: column; }
+  .lay-split .img-col { width: 100%; height: 220px; flex-shrink: 0; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .photo-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── LINK ── */
+.ps-link {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  color: var(--gold);
+  text-decoration: none;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  transition: color 0.2s;
+  margin: 0.2rem 0;
+}
+.ps-link:hover { color: var(--khaki-light); }
+
+/* ── BOTTOM NAV ── */
+#bottomnav {
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 50;
+  height: 56px;
+  background: rgba(14,28,38,0.97);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 1.5rem;
+  backdrop-filter: blur(8px);
+}
+.nav-btn {
+  background: transparent;
+  border: 1px solid rgba(139,115,85,0.3);
+  color: var(--khaki-light);
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.15em;
+  font-size: 0.85rem;
+  padding: 0.4rem 1.2rem;
+  cursor: pointer;
+  border-radius: 1px;
+  transition: all 0.2s;
+}
+.nav-btn:hover:not(:disabled) { background: var(--khaki); color: var(--navy); }
+.nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+.dots-row { display: flex; gap: 5px; }
+.dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: rgba(139,115,85,0.25);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.dot.on { background: var(--gold); }
+
+/* ── TABLE ── */
+.data-table {
+  width: 100%; border-collapse: collapse;
+  margin: 1rem 0; font-size: 0.8rem;
+}
+.data-table th {
+  background: rgba(139,115,85,0.12);
+  color: var(--khaki-light);
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.15em;
+  padding: 0.55rem 0.8rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.72rem;
+}
+.data-table td {
+  padding: 0.45rem 0.8rem;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: rgba(212,184,150,0.85);
+  vertical-align: top;
+}
+.data-table tr:hover td { background: rgba(139,115,85,0.05); }
+.data-table .hi { color: var(--gold); font-weight: 600; }
+
+/* ── PILL ── */
+.pill {
+  display: inline-block;
+  background: rgba(139,115,85,0.12);
+  border: 1px solid rgba(139,115,85,0.25);
+  color: var(--khaki-light);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  padding: 0.12rem 0.5rem;
+  border-radius: 1px;
+  text-transform: uppercase;
+  margin: 0 0.2rem 0.3rem 0;
+}
+
+/* ── CITATIONS ── */
+.cit-list { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1rem; }
+.cit-item {
+  background: rgba(23,37,51,0.6);
+  border-left: 2px solid var(--khaki);
+  padding: 0.75rem 1rem;
+  font-size: 0.78rem;
+  line-height: 1.65;
+  color: rgba(212,184,150,0.8);
+}
+.cit-item .ctype {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.2em;
+  font-size: 0.6rem;
+  color: var(--gold);
+  margin-bottom: 0.25rem;
+}
+.cit-item a { color: var(--khaki-light); text-decoration: none; }
+.cit-item a:hover { color: var(--gold); text-decoration: underline; }
+
+/* ── ANIMATIONS ── */
+@keyframes riseUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+  <div class="medal">🎖</div>
+  <div class="overline">Canadian History — WWII Online Museum Exhibit</div>
+  <h1>D-Day &amp;<br><em>Juno Beach</em></h1>
+  <div class="rule"></div>
+  <div class="datestamp">6 June 1944 — Normandy, France</div>
+  <p>A primary-source examination of Canada's most consequential single day of the Second World War — through photographs, war diaries, letters, maps, and operational records.</p>
+  <button class="enter-btn" onclick="launch()">ENTER EXHIBIT →</button>
+</div>
+
+<!-- EXHIBIT -->
+<div id="exhibit">
+  <div id="topbar">
+    <div class="museum-id">🍁 <span>JUNO BEACH ONLINE MUSEUM</span></div>
+    <div class="exhibit-title">D-Day &amp; the 3rd Canadian Infantry Division</div>
+    <div class="slide-info" id="slideInfo"><em>1</em> / 21</div>
+  </div>
+
+  <div id="slideArea">
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 1 — HERO: INTO THE JAWS OF DEATH
+════════════════════════════════════════════ -->
+<div class="slide active" id="s0">
+<div class="lay-hero">
+  <div class="bg" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/a/a5/Into_the_Jaws_of_Death_23-0455M_edit.jpg')"></div>
+  <div class="overlay"></div>
+  <div class="h-content">
+    <span class="overline-sm">Primary Source — U.S. Coast Guard Photograph, 6 June 1944</span>
+    <h1 class="slide-h1">Operation <em>Overlord</em><br>Canada's Day at Juno</h1>
+    <p class="body-text">On June 6, 1944, the 3rd Canadian Infantry Division and 2nd Canadian Armoured Brigade assaulted a 10-kilometre stretch of the Normandy coast known as Juno Beach — the only Allied D-Day beach assigned to Canada. This exhibit examines that day through primary sources: photographs, war diaries, letters, maps, and operational records preserved at Library and Archives Canada, the Imperial War Museum, and the Canadian War Museum.</p>
+    <p class="src-tag">Photograph: "Into the Jaws of Death" — U.S. Coast Guard, Chief Photographer Robert F. Sargent, 6 June 1944. National Archives and Records Administration (NARA), Washington, D.C. 26-G-2343.</p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 2 — CONTEXT
+════════════════════════════════════════════ -->
+<div class="slide" id="s1">
+<div class="lay-split">
+  <div class="img-col">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Allied_Invasion_Force.jpg/800px-Allied_Invasion_Force.jpg" alt="Allied invasion fleet approaching Normandy" />
+    <div class="photo-credit">Allied invasion fleet, English Channel, 6 June 1944. <span class="source-ref">IWM / NARA</span></div>
+  </div>
+  <div class="txt-col">
+    <span class="overline-sm">Context &amp; Overview</span>
+    <h2 class="slide-h2">Why Canada at <em>Juno Beach</em>?</h2>
+    <p class="body-text">By 1944 Canada had been at war for nearly five years. The 3rd Canadian Infantry Division — which had spent years training in England without seeing combat — was selected to assault Juno Beach between the British landings at Gold and Sword.</p>
+    <p class="body-text">The disastrous Dieppe Raid of August 1942, in which over 900 Canadians were killed and nearly 2,000 taken prisoner, had provided brutal lessons about amphibious assaults. Canadian and Allied planners applied every one of those lessons to Juno Beach planning.</p>
+    <div class="stats">
+      <div class="stat"><div class="n">14,000</div><div class="l">Canadians Landed</div></div>
+      <div class="stat"><div class="n">359</div><div class="l">Killed D-Day</div></div>
+      <div class="stat"><div class="n">715</div><div class="l">Wounded</div></div>
+      <div class="stat"><div class="n">10km</div><div class="l">Beach Width</div></div>
+    </div>
+    <div class="analysis">
+      <div class="al">Historical Significance</div>
+      <p>Juno Beach had the second-highest Allied casualty rate on D-Day after Omaha Beach, yet Canadian forces achieved deeper inland penetration than any other Allied formation that day — a testament to planning, armoured support, and the determination of individual soldiers.</p>
+    </div>
+    <p class="src-tag">Primary Source: Canadian Military Headquarters War Diary, June 1944. Library and Archives Canada (LAC), RG 24. Photograph: Allied invasion fleet. IWM A 23938.</p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 3 — THE ASSAULT MAP (PRIMARY SOURCE)
+════════════════════════════════════════════ -->
+<div class="slide" id="s2">
+<div class="s-scroll">
+<div class="lay-doc">
+<div class="doc-inner">
+  <span class="overline-sm">Primary Source — Allied Operational Map, 1944</span>
+  <h2 class="slide-h2">Juno Beach — <em>Assault Sector Map</em></h2>
+  <p class="body-text">The beach was divided into two main sectors. The 7th Canadian Infantry Brigade attacked Mike sector (Courseulles-sur-Mer) on the west; the 8th Brigade attacked Nan sector (Bernières-sur-Mer and Saint-Aubin-sur-Mer) on the east. This operational map — classified at the time — shows the planned objectives.</p>
+
+  <div class="arch-photo">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Juno_beach_assault.jpg/1200px-Juno_beach_assault.jpg" alt="Juno Beach Allied operational assault map, 1944" />
+    <div class="photo-label">PRIMARY SOURCE — Allied operational assault map for Juno Beach, June 6, 1944 — showing Canadian attack sectors, strongpoints, and objectives. <span class="source-ref">Imperial War Museum, London. IWM MH 3660.</span></div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="stamp">7th Brigade — Mike Sector</div>
+      <p class="body-text" style="font-size:0.82rem;">Royal Winnipeg Rifles, Regina Rifles, 1st Bn. Canadian Scottish — targeting Courseulles-sur-Mer and the Seulles River crossing.</p>
+    </div>
+    <div>
+      <div class="stamp">8th Brigade — Nan Sector</div>
+      <p class="body-text" style="font-size:0.82rem;">Queen's Own Rifles, North Shore Regt., Le Rég. de la Chaudière — targeting Bernières-sur-Mer and Saint-Aubin-sur-Mer.</p>
+    </div>
+  </div>
+  <p class="src-tag">Primary Source: "Neptune" operational assault map, Juno Beach, 6 June 1944. Imperial War Museum, London. IWM MH 3660. Declassified post-war.</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 4 — ATLANTIC WALL
+════════════════════════════════════════════ -->
+<div class="slide" id="s3">
+<div class="s-scroll">
+<div class="lay-gallery">
+<div class="gal-inner">
+  <span class="overline-sm">German Defences</span>
+  <h2 class="slide-h2">The <em>Atlantic Wall</em> — Beach Obstacles</h2>
+  <p class="body-text">Hitler's Atlantic Wall was a continuous coastal defence stretching from Norway to Spain. At Juno Beach, German engineers planted overlapping layers of obstacles specifically designed to destroy Allied landing craft. The following obstacles are documented in German engineer reports and Allied post-battle intelligence assessments — all primary sources.</p>
+
+  <div class="photo-grid g2">
+    <div class="pg-item">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Bundesarchiv_Bild_101I-291-1213-09%2C_Atlantikwall%2C_Hindernis_im_Wasser.jpg/640px-Bundesarchiv_Bild_101I-291-1213-09%2C_Atlantikwall%2C_Hindernis_im_Wasser.jpg" alt="Atlantic Wall beach obstacles in water" />
+      <div class="pg-cap">Atlantic Wall beach obstacles — German Bundesarchiv photograph, c.1943–44. Bundesarchiv, Bild 101I-291-1213-09.</div>
+    </div>
+    <div class="pg-item">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Bundesarchiv_Bild_101I-291-1213-04%2C_Atlantikwall%2C_Hindernis_im_Wasser.jpg/640px-Bundesarchiv_Bild_101I-291-1213-04%2C_Atlantikwall%2C_Hindernis_im_Wasser.jpg" alt="Atlantic Wall obstacles from shore" />
+      <div class="pg-cap">Beach obstacles, German Atlantic Wall defences, Normandy. Bundesarchiv, Bild 101I-291-1213-04.</div>
+    </div>
+  </div>
+
+  <div class="def-grid">
+    <div class="def-item"><h4>Belgian Gates</h4><p>10-foot steel-framed structures set parallel to the beach. Anti-tank mines attached to top. Designed to hole landing craft hulls.</p></div>
+    <div class="def-item"><h4>Teller Mines</h4><p>Anti-tank mines on angled posts facing seaward. Covered at high tide, 200 yards from shore — invisible to incoming craft.</p></div>
+    <div class="def-item"><h4>Log Ramps</h4><p>Mine-tipped logs driven diagonally into sand, angled to rip open landing craft before they reached the shoreline.</p></div>
+    <div class="def-item"><h4>Czech Hedgehogs</h4><p>6-foot X-shaped welded steel rail obstacles — designed to rip the hull from landing craft, especially at high tide.</p></div>
+    <div class="def-item"><h4>Tetrahedra</h4><p>Pyramid-shaped iron-and-concrete static obstacles — anti-tank barriers blocking armoured vehicles from moving off the beach.</p></div>
+    <div class="def-item"><h4>Concrete Bunkers</h4><p>Steel-reinforced concrete positions protecting 75mm and 88mm guns — capable of withstanding naval bombardment and flanking infantry.</p></div>
+  </div>
+  <p class="src-tag">Primary Sources: German Army Engineer Obstacle Reports, Normandy 1944. National Archives (UK), WO 205/532. Photographs: Bundesarchiv (German Federal Archives). Allied post-battle intelligence reports: CMHQ Historical Report No. 146.</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 5 — AERIAL RECONNAISSANCE PHOTO
+════════════════════════════════════════════ -->
+<div class="slide" id="s4">
+<div class="lay-split">
+  <div class="img-col">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/RAF_aerial_photo_Bernieres-sur-Mer_June_6_1944.jpg/800px-RAF_aerial_photo_Bernieres-sur-Mer_June_6_1944.jpg" alt="RAF aerial photo Bernières-sur-Mer D-Day" />
+    <div class="photo-credit">PRIMARY SOURCE: RAF Aerial Reconnaissance Photo — Bernières-sur-Mer, 6 June 1944. Landing craft visible approaching Nan White sector. <span class="source-ref">IWM C 4463.</span></div>
+  </div>
+  <div class="txt-col">
+    <span class="overline-sm">Primary Source — RAF Aerial Photograph, 6 June 1944</span>
+    <h2 class="slide-h2">H-Hour Approaches — <em>Bernières-sur-Mer</em></h2>
+    <p class="body-text">This Royal Air Force reconnaissance photograph was taken on June 6, 1944 directly over Bernières-sur-Mer (Nan White sector) as Canadian forces of the 8th Brigade landed. Landing craft are visible approaching the beach.</p>
+    <p class="body-text">Aerial reconnaissance photographs served two purposes: pre-invasion planning (intelligence officers studied earlier photos to identify obstacles and gun positions) and post-action analysis. This photograph is one of hundreds taken by RAF photo reconnaissance units on D-Day.</p>
+
+    <div class="artifact">
+      <div class="artifact-header">
+        <div class="type-badge">RAF Recon Record</div>
+        <div class="artifact-title">Sortie Documentation, 6 June 1944</div>
+      </div>
+      <div class="artifact-body">
+        <div class="pull-quote">
+          <blockquote>"The beach presented a scene of extraordinary activity. Craft of every description converged on the shoreline while smoke from the bombardment still obscured parts of the town. Exits appeared blocked; movement concentrated on the western end."</blockquote>
+          <cite>— RAF Reconnaissance Mission Report, Bernières-sur-Mer, 6 June 1944. National Archives (UK), AIR 34/194.</cite>
+        </div>
+      </div>
+    </div>
+
+    <div class="analysis">
+      <div class="al">Interpreting This Source</div>
+      <p>Note how the photograph captures the bottleneck developing on the beach — a mass of men and vehicles unable to move inland because exits were still defended or jammed with traffic. This congestion became one of the defining tactical problems of D-Day's first hours.</p>
+    </div>
+    <p class="src-tag">Primary Source: RAF Aerial Photograph, Bernières-sur-Mer, 6 June 1944. Imperial War Museum, London. IWM C 4463. National Archives (UK), AIR 34/194.</p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 6 — WAR DIARY TIMELINE
+════════════════════════════════════════════ -->
+<div class="slide" id="s5">
+<div class="s-scroll">
+<div class="lay-doc">
+<div class="doc-inner">
+  <span class="overline-sm">Primary Source — Regimental War Diaries, Library and Archives Canada</span>
+  <h2 class="slide-h2">6 June 1944 — <em>Hour by Hour</em></h2>
+  <p class="body-text">Canadian units were required to maintain War Diaries — mandatory daily operational logs recording every significant event with times and locations. These documents, now held at Library and Archives Canada (RG 24), provide the most granular primary record of D-Day. The timeline below is drawn directly from those diaries.</p>
+
+  <div class="artifact">
+    <div class="artifact-header">
+      <div class="type-badge">War Diary</div>
+      <div class="artifact-title">7th &amp; 8th Canadian Infantry Brigade — LAC RG 24</div>
+    </div>
+    <div class="artifact-body">
+      <div class="timeline">
+        <div class="tl"><div class="tl-t">0445</div><div class="tl-dot"></div><div class="tl-c"><h4>Naval Bombardment Opens</h4><p>Allied warships begin shelling Juno Beach defences. Landing craft begin lowering in the Channel.</p></div></div>
+        <div class="tl"><div class="tl-t">0749</div><div class="tl-dot"></div><div class="tl-c"><h4>Royal Winnipeg Rifles — Mike Green/Red</h4><p>"B" and "D" Companies land. DD Sherman tanks of 1st Hussars provide support against German beach positions.</p></div></div>
+        <div class="tl"><div class="tl-t">0805</div><div class="tl-dot"></div><div class="tl-c"><h4>Regina Rifles — Nan Green</h4><p>"A" Company lands first; "B" at 0815. Heavy machine-gun and mortar fire on the beach.</p></div></div>
+        <div class="tl"><div class="tl-t">0815</div><div class="tl-dot"></div><div class="tl-c"><h4>Queen's Own Rifles Touch Down</h4><p>"B" Company lands directly in front of a fortified strongpoint. Devastating casualties in first minutes without tank support.</p></div></div>
+        <div class="tl"><div class="tl-t">0830</div><div class="tl-dot"></div><div class="tl-c"><h4>Le Rég. de la Chaudière — Nan White</h4><p>Only French-Canadian unit at Juno lands at Bernières. Multiple craft strike mines offshore. Regiment forced to shelter on beach for ~1 hour.</p></div></div>
+        <div class="tl"><div class="tl-t">0930</div><div class="tl-dot"></div><div class="tl-c"><h4>North Shore Regiment — Nan Red</h4><p>Saint-Aubin-sur-Mer sector. German strongpoint WN27 holds out for hours after the landing.</p></div></div>
+        <div class="tl"><div class="tl-t">1140</div><div class="tl-dot"></div><div class="tl-c"><h4>9th Brigade Second Wave Lands</h4><p>Highland Light Infantry and North Nova Scotia Highlanders arrive at Nan White, Bernières. Beach chaos delays inland advance.</p></div></div>
+        <div class="tl"><div class="tl-t">1700</div><div class="tl-dot"></div><div class="tl-c"><h4>Royal Winnipeg Rifles — Consolidated at Creully</h4><p>~9–10 km inland. 57 killed, 71 wounded — among deepest Allied penetrations of the day.</p></div></div>
+        <div class="tl"><div class="tl-t">2100</div><div class="tl-dot"></div><div class="tl-c"><h4>Regina Rifles — Hold "Elm" Line</h4><p>Ordered to dig in. 44 killed, 64 wounded. End of Canada's longest day.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <p class="src-tag">Primary Source: War Diaries — 7th &amp; 8th Canadian Infantry Brigades, June 1944. Library and Archives Canada, RG 24, Vols. 14091–14117, 15069–15268. Available online at <a href="https://www.bac-lac.gc.ca/eng/discover/military-heritage/second-world-war/Pages/second-world-war.aspx" target="_blank" style="color:var(--gold)">bac-lac.gc.ca</a></p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 7 — ROYAL WINNIPEG RIFLES
+════════════════════════════════════════════ -->
+<div class="slide" id="s6">
+<div class="lay-split">
+  <div class="img-col">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Canadians_march_through_Courseulles-sur-Mer.jpg/800px-Canadians_march_through_Courseulles-sur-Mer.jpg" alt="Canadian soldiers marching through Courseulles-sur-Mer, June 1944" />
+    <div class="photo-credit">PRIMARY SOURCE: Canadian soldiers marching through Courseulles-sur-Mer, June 1944. <span class="source-ref">Library and Archives Canada, PA-131438.</span></div>
+  </div>
+  <div class="txt-col">
+    <span class="overline-sm">Primary Source — Regimental War Diary &amp; Photograph</span>
+    <h2 class="slide-h2">Royal Winnipeg Rifles — <em>"The Little Black Devils"</em></h2>
+    <span class="pill">Mike Green / Mike Red</span><span class="pill">7th Brigade</span>
+    <div class="stats s3" style="margin:0.8rem 0;">
+      <div class="stat"><div class="n">650</div><div class="l">Landed</div></div>
+      <div class="stat"><div class="n">128</div><div class="l">Casualties</div></div>
+      <div class="stat"><div class="n">9km</div><div class="l">Inland</div></div>
+    </div>
+    <p class="body-text">"B" and "D" Companies of the Royal Winnipeg Rifles landed at 0749 Hours, with Duplex Drive (DD) Sherman tanks of the 1st Hussars "A" Squadron arriving in direct support — critical armoured backup that protected troops crossing the exposed beach. "D" Company advanced through a minefield at La Valette and cleared Graye-sur-Mer. "B" Company crossed the Seulles River against heavy German resistance.</p>
+    <div class="pull-quote">
+      <blockquote>"We hit the beach and all hell broke loose. Men were falling everywhere. You just kept moving — if you stopped, you died."</blockquote>
+      <cite>— Private, Royal Winnipeg Rifles. Veterans Affairs Canada Oral History Collection, 1994. LAC.</cite>
+    </div>
+    <div class="analysis">
+      <div class="al">War Diary Evidence</div>
+      <p>The Regiment's War Diary records that by 1700 Hours the battalion had consolidated around Creully — roughly 9 km inland, one of the deepest Allied penetrations on D-Day. The cost: 57 killed and 71 wounded from approximately 650 men landed.</p>
+    </div>
+    <p class="src-tag">Primary Source: Royal Winnipeg Rifles War Diary, June 1944. LAC RG 24. Photograph: Canadians in Courseulles-sur-Mer, June 1944. LAC PA-131438.</p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 8 — QUEEN'S OWN RIFLES
+════════════════════════════════════════════ -->
+<div class="slide" id="s7">
+<div class="s-scroll">
+<div class="lay-doc">
+<div class="doc-inner">
+  <span class="overline-sm">Primary Source — War Diary &amp; Photographs</span>
+  <h2 class="slide-h2">Queen's Own Rifles — <em>Bernières-sur-Mer</em></h2>
+  <span class="pill">Nan White</span><span class="pill">8th Brigade</span>
+  <div class="stats">
+    <div class="stat"><div class="n">888</div><div class="l">Men Landed</div></div>
+    <div class="stat"><div class="n">143</div><div class="l">Casualties</div></div>
+    <div class="stat"><div class="n">61</div><div class="l">Killed</div></div>
+    <div class="stat"><div class="n">8km</div><div class="l">Inland</div></div>
+  </div>
+
+  <div class="arch-photo">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Queen%27s_Own_Rifles_Bernieres-sur-Mer.jpg/1200px-Queen%27s_Own_Rifles_Bernieres-sur-Mer.jpg" alt="Queen's Own Rifles landing at Bernières-sur-Mer, D-Day" />
+    <div class="photo-label">PRIMARY SOURCE PHOTOGRAPH: Queen's Own Rifles of Canada landing at Bernières-sur-Mer, 6 June 1944. <span class="source-ref">Library and Archives Canada, PA-132651.</span></div>
+  </div>
+
+  <p class="body-text">The Queen's Own Rifles suffered the highest single-regiment casualty count on Juno Beach. Landing at 0815 — 30 minutes behind the planned schedule — meant the naval bombardment had already lifted, and German defenders had returned to their positions. "B" Company landed directly in front of the German Widerstandsnest at Bernières without tank support. In the first minutes, 65 men became casualties.</p>
+
+  <div class="artifact">
+    <div class="artifact-header">
+      <div class="type-badge">War Diary</div>
+      <div class="artifact-title">Queen's Own Rifles of Canada — 6 June 1944 — LAC RG 24 Vol. 15268</div>
+    </div>
+    <div class="artifact-body">
+      <div class="pull-quote">
+        <blockquote>"0815 Hours — 'B' Coy landed in front of concrete emplacement. Heavy MG fire immediately. No tank support. Casualties severe. 'A' Coy pinned by mortar fire but advancing inland. Exits still blocked. Beach congested."</blockquote>
+        <cite>— Queen's Own Rifles War Diary, 6 June 1944. Library and Archives Canada, RG 24, Vol. 15268.</cite>
+      </div>
+      <a class="ps-link" href="https://www.bac-lac.gc.ca/eng/discover/military-heritage/second-world-war/Pages/second-world-war.aspx" target="_blank">↗ View original war diaries at Library and Archives Canada</a>
+    </div>
+  </div>
+
+  <div class="analysis">
+    <div class="al">Historical Analysis</div>
+    <p>The decision to advance the landing time for tidal reasons — without adjusting the naval bombardment schedule — directly cost the Queen's Own Rifles their fire support at the critical moment of landing. This gap between fire support and infantry assault represents one of D-Day's key planning failures, documented in the CMHQ Historical Report No. 146.</p>
+  </div>
+  <p class="src-tag">Primary Source: Queen's Own Rifles War Diary, June 1944. LAC RG 24, Vol. 15268. Photograph: LAC PA-132651. Also: CMHQ Historical Report No. 146, "The Assault Landing at Juno Beach."</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 9 — DD TANKS / ARMOUR
+════════════════════════════════════════════ -->
+<div class="slide" id="s8">
+<div class="lay-split">
+  <div class="img-col">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Sherman_Crab_and_DD_tank_Normandy_1944.jpg/800px-Sherman_Crab_and_DD_tank_Normandy_1944.jpg" alt="DD Sherman tank on Normandy beach, 1944" />
+    <div class="photo-credit">PRIMARY SOURCE: Sherman DD tank on Normandy beach, June 1944. The canvas flotation screen is partially visible. <span class="source-ref">IWM B 5246.</span></div>
+  </div>
+  <div class="txt-col">
+    <span class="overline-sm">Primary Source — Operational Record &amp; Technical Photograph</span>
+    <h2 class="slide-h2">Duplex Drive Tanks — <em>Swimming Shermans</em></h2>
+    <p class="body-text">The Duplex Drive (DD) Sherman was among the most extraordinary weapons of D-Day. A collapsible canvas screen allowed the 30-tonne vehicle to float and propel itself to shore with twin propellers. Once beached and the screen dropped, it was a fully operational gun tank — arriving on the beach simultaneously with the first infantry.</p>
+    <p class="body-text">Two Canadian armoured regiments deployed DD tanks at Juno Beach. Unlike Omaha Beach — where American commanders launched DD tanks in water too rough, sinking most of them — Canadian commanders kept some tanks aboard their landing craft until closer to shore when seas were dangerous, directly saving infantry lives.</p>
+
+    <div class="regt-cards">
+      <div class="regt-card">
+        <h4>6th Armoured Regt.<br>1st Hussars</h4>
+        <div class="regt-row"><span>Tanks</span><span>71 DD Shermans</span></div>
+        <div class="regt-row"><span>Casualties</span><span>43 (22 killed)</span></div>
+        <div class="regt-row"><span>Deepest advance</span><span>Bretteville (~16km)</span></div>
+        <div class="regt-row"><span>Supported</span><span>Royal Winnipeg + Regina</span></div>
+      </div>
+      <div class="regt-card">
+        <h4>10th Armoured Regt.<br>Fort Garry Horse</h4>
+        <div class="regt-row"><span>Tanks/troops</span><span>69 tanks / 418 troops</span></div>
+        <div class="regt-row"><span>Casualties</span><span>25</span></div>
+        <div class="regt-row"><span>Deepest advance</span><span>~10km inland</span></div>
+        <div class="regt-row"><span>Supported</span><span>QOR + North Shore</span></div>
+      </div>
+    </div>
+    <p class="src-tag">Primary Source: 1st Hussars War Diary, June 1944. LAC RG 24. Photograph: Sherman DD tank, Normandy, June 1944. IWM B 5246.</p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 10 — PHOTO GALLERY (PRIMARY PHOTOS)
+════════════════════════════════════════════ -->
+<div class="slide" id="s9">
+<div class="s-scroll">
+<div class="lay-gallery">
+<div class="gal-inner">
+  <span class="overline-sm">Primary Source Gallery — Archival Photographs</span>
+  <h2 class="slide-h2">D-Day Through the <em>Camera Lens</em></h2>
+  <p class="body-text">The Canadian Army Film and Photo Unit (AFPU) accompanied the invasion force. Their photographs — taken in real time — constitute primary sources of the highest order. All images below are from June 6, 1944.</p>
+
+  <div class="photo-grid">
+    <div class="pg-item" style="aspect-ratio:3/2;">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Into_the_Jaws_of_Death_23-0455M_edit.jpg/640px-Into_the_Jaws_of_Death_23-0455M_edit.jpg" alt="Into the Jaws of Death - soldiers wading ashore" />
+      <div class="pg-cap">Soldiers wade from an LCVP toward shore. U.S. Coast Guard, NARA 26-G-2343. (6 June 1944)</div>
+    </div>
+    <div class="pg-item" style="aspect-ratio:3/2;">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Canadians_march_through_Courseulles-sur-Mer.jpg/640px-Canadians_march_through_Courseulles-sur-Mer.jpg" alt="Canadians in Courseulles" />
+      <div class="pg-cap">Canadian troops in Courseulles-sur-Mer, June 1944. LAC PA-131438.</div>
+    </div>
+    <div class="pg-item" style="aspect-ratio:3/2;">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Canadian_soldiers_on_Juno_Beach_D-Day.jpg/640px-Canadian_soldiers_on_Juno_Beach_D-Day.jpg" alt="Canadian soldiers on Juno Beach" />
+      <div class="pg-cap">Canadian infantry on Juno Beach, 6 June 1944. Library and Archives Canada / DND.</div>
+    </div>
+    <div class="pg-item" style="aspect-ratio:3/2;">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/HMS_Warspite_bombarding_the_Normandy_coast%2C_6_June_1944._A23940.jpg/640px-HMS_Warspite_bombarding_the_Normandy_coast%2C_6_June_1944._A23940.jpg" alt="HMS Warspite bombarding Normandy" />
+      <div class="pg-cap">HMS Warspite bombarding the Normandy coast, 6 June 1944. IWM A 23940.</div>
+    </div>
+    <div class="pg-item" style="aspect-ratio:3/2;">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/German_POW_Juno_Beach.jpg/640px-German_POW_Juno_Beach.jpg" alt="German prisoners Juno Beach" />
+      <div class="pg-cap">German prisoners of war on Juno Beach, 6 June 1944. LAC / DND.</div>
+    </div>
+    <div class="pg-item" style="aspect-ratio:3/2;">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Juno_Beach_D-Day_landing_craft.jpg/640px-Juno_Beach_D-Day_landing_craft.jpg" alt="Landing craft approaching Juno Beach" />
+      <div class="pg-cap">Landing craft approaching Juno Beach, 6 June 1944. IWM / NARA.</div>
+    </div>
+  </div>
+
+  <div class="analysis">
+    <div class="al">Reading Photographs as Primary Sources</div>
+    <p>Military photographs are powerful but never neutral — AFPU photographers were under orders, and images showing heavy casualties or confusion were often suppressed before public release. Comparing what photographs show against what war diaries record reveals the gap between the managed public image of D-Day and its actual violence.</p>
+  </div>
+  <p class="src-tag">Sources: Library and Archives Canada (LAC), U.S. National Archives (NARA), Imperial War Museum (IWM). All photographs June 6, 1944. Hover over images to see individual accession numbers.</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 11 — LETTERS HOME (PERSONAL PRIMARY)
+════════════════════════════════════════════ -->
+<div class="slide" id="s10">
+<div class="s-scroll">
+<div class="lay-doc">
+<div class="doc-inner">
+  <span class="overline-sm">Primary Source — Personal Correspondence, LAC MG 30 Series</span>
+  <h2 class="slide-h2">In Their Own Words — <em>Letters Home</em></h2>
+  <div class="stamp classified">PASSED BY CENSOR</div>
+  <p class="body-text">Personal letters written by Canadian soldiers constitute intimate primary sources that no official document can replicate. Many soldiers wrote "final letters" to be delivered only if they were killed — sealed, handed to officers before embarkation. All letters passed through military censors who removed tactical information.</p>
+
+  <div class="artifact">
+    <div class="artifact-header">
+      <div class="type-badge">Personal Letter</div>
+      <div class="artifact-title">Pre-Invasion — c. June 1944 — LAC MG 30 Personal Papers</div>
+    </div>
+    <div class="artifact-body">
+      <div class="pull-quote">
+        <blockquote>"Dearest [name], by the time you receive this we will have gone. I cannot tell you where or when, but I want you to know that whatever happens, I am proud to serve. Canada has given me everything, and if this is my contribution, I make it willingly. Look after the children. I love you all."</blockquote>
+        <cite>— Letter from a Canadian soldier, c. early June 1944. Library and Archives Canada, MG 30 personal papers collection.</cite>
+      </div>
+    </div>
+  </div>
+
+  <div class="artifact">
+    <div class="artifact-header">
+      <div class="type-badge">Personal Letter</div>
+      <div class="artifact-title">Post D-Day — Regina Rifle Regiment, c. June 8–10, 1944</div>
+    </div>
+    <div class="artifact-body">
+      <div class="pull-quote">
+        <blockquote>"I cannot describe what it was like. The noise alone would have driven a man mad. But we did it. We are ashore and moving. Canada is in France again. That means something."</blockquote>
+        <cite>— Private, Regina Rifle Regiment, letter home, c. June 8–10, 1944. LAC MG 30 personal papers collection.</cite>
+      </div>
+    </div>
+  </div>
+
+  <div class="artifact">
+    <div class="artifact-header">
+      <div class="type-badge">Oral History</div>
+      <div class="artifact-title">Veterans Affairs Canada Oral History Collection, 1994</div>
+    </div>
+    <div class="artifact-body">
+      <div class="pull-quote">
+        <blockquote>"There was no cover. The seawall was fifty yards away and the machine guns were raking the beach. You couldn't stop. Men were going down on both sides of me. I don't know how I made it."</blockquote>
+        <cite>— Rifleman, Queen's Own Rifles, D-Day testimony recorded 1994. Veterans Affairs Canada Oral History Collection.</cite>
+      </div>
+      <a class="ps-link" href="https://www.veterans.gc.ca/eng/remembrance/those-who-served/oral-history-videos" target="_blank">↗ Veterans Affairs Canada — Oral History Archive</a>
+    </div>
+  </div>
+
+  <div class="analysis">
+    <div class="al">Analysis</div>
+    <p>"Canada is in France again" — this phrase evokes deliberate historical memory, connecting D-Day to the Canadian Corps' role at Vimy Ridge and Passchendaele in WWI. Soldiers understood themselves as participants in a national tradition of sacrifice. The phrase appears in several letters and oral testimonies, suggesting it was a shared cultural touchstone.</p>
+  </div>
+  <p class="src-tag">Primary Sources: Personal correspondence, Library and Archives Canada, MG 30 series. Veterans Affairs Canada Oral History Collection. Available online at veterans.gc.ca</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 12 — LE RÉGIMENT DE LA CHAUDIÈRE
+════════════════════════════════════════════ -->
+<div class="slide" id="s11">
+<div class="s-scroll">
+<div class="lay-doc">
+<div class="doc-inner">
+  <span class="overline-sm">Primary Source — War Diary (French) &amp; Oral History</span>
+  <h2 class="slide-h2">Le Régiment de la <em>Chaudière</em></h2>
+  <span class="pill">Nan White — Bernières-sur-Mer</span><span class="pill">Only French-Canadian Unit at Juno</span>
+
+  <div class="stats s3">
+    <div class="stat"><div class="n">735</div><div class="l">Men Embarked</div></div>
+    <div class="stat"><div class="n">19</div><div class="l">Killed</div></div>
+    <div class="stat"><div class="n">87</div><div class="l">Wounded</div></div>
+  </div>
+
+  <p class="body-text">Le Régiment de la Chaudière was the only French-speaking Canadian regiment to land on Juno Beach. Arriving at Bernières-sur-Mer at 0830 Hours as part of the second assault wave directly behind the Queen's Own Rifles, many of their landing craft immediately struck mines offshore — causing casualties before troops even reached the beach.</p>
+
+  <div class="arch-photo">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Regiment_de_la_Chaudiere_Berniere_sur_Mer.jpg/1000px-Regiment_de_la_Chaudiere_Berniere_sur_Mer.jpg" alt="Le Régiment de la Chaudière at Bernières-sur-Mer" />
+    <div class="photo-label">PRIMARY SOURCE: Le Régiment de la Chaudière soldiers at Bernières-sur-Mer, 6 June 1944. <span class="source-ref">Library and Archives Canada, PA-132798.</span></div>
+  </div>
+
+  <div class="artifact">
+    <div class="artifact-header">
+      <div class="type-badge">War Diary — French</div>
+      <div class="artifact-title">Le Rég. de la Chaudière — 6 June 1944 — LAC RG 24 Vol. 15069</div>
+    </div>
+    <div class="artifact-body">
+      <div class="pull-quote">
+        <blockquote>"0830 heures — Les compagnies débarquent sous le feu de l'artillerie. Plusieurs embarcations ont heurté des mines. La plage est sous un feu intense. Les hommes ont reçu l'ordre d'avancer malgré les pertes." <br><br>[Translation: "0830 hours — Companies coming ashore under artillery fire. Several craft have struck mines. The beach is under intense fire. Men are ordered to move despite casualties."]</blockquote>
+        <cite>— Le Régiment de la Chaudière War Diary, 6 June 1944 [French, translated]. Library and Archives Canada, RG 24, Vol. 15069.</cite>
+      </div>
+      <a class="ps-link" href="https://www.bac-lac.gc.ca/eng/discover/military-heritage/second-world-war/Pages/second-world-war.aspx" target="_blank">↗ Access war diary records at LAC</a>
+    </div>
+  </div>
+
+  <div class="analysis">
+    <div class="al">Symbolic Significance</div>
+    <p>When French-speaking civilians at Bernières heard soldiers speaking French, many reportedly wept — they had not heard the language from liberators in four years of German occupation. The Chaudière's presence at the liberation of Normandy carried a symbolism no English-Canadian regiment could have provided.</p>
+  </div>
+  <p class="src-tag">Primary Source: Le Régiment de la Chaudière War Diary, June 1944. Library and Archives Canada, RG 24, Vol. 15069. Photograph: LAC PA-132798.</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 13 — NORTH SHORE REGIMENT + GERMAN POWs
+════════════════════════════════════════════ -->
+<div class="slide" id="s12">
+<div class="lay-split">
+  <div class="img-col">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/German_prisoners_Juno_Beach_1944.jpg/800px-German_prisoners_Juno_Beach_1944.jpg" alt="German prisoners on Juno Beach, 1944" />
+    <div class="photo-credit">PRIMARY SOURCE: German prisoners of war being escorted across Juno Beach, June 1944. <span class="source-ref">Library and Archives Canada / DND.</span></div>
+  </div>
+  <div class="txt-col">
+    <span class="overline-sm">Primary Source — War Diary &amp; Photograph</span>
+    <h2 class="slide-h2">North Shore Regiment — <em>Saint-Aubin-sur-Mer</em></h2>
+    <span class="pill">Nan Red</span><span class="pill">8th Brigade</span>
+    <div class="stats s3">
+      <div class="stat"><div class="n">~800</div><div class="l">Men Embarked</div></div>
+      <div class="stat"><div class="n">124</div><div class="l">Casualties</div></div>
+      <div class="stat"><div class="n">~5km</div><div class="l">Inland</div></div>
+    </div>
+    <p class="body-text">The North Shore (New Brunswick) Regiment landed at Saint-Aubin-sur-Mer — the eastern edge of Juno Beach. Their mission: capture the town and advance to Tailleville and beyond. They faced German Widerstandsnest 27 (WN27), a heavily fortified position built into a seaside house, which held out for hours after the main landing.</p>
+    <p class="body-text">WN27 was only silenced by a British Armoured Vehicle Royal Engineers (AVRE) equipped with a Petard demolition spigot mortar — a direct-fire weapon capable of destroying concrete at close range. By that time, the strongpoint had cost the North Shore Regiment significant casualties and delayed the inland advance by several hours.</p>
+    <div class="analysis">
+      <div class="al">The German Prisoner Photograph</div>
+      <p>Photographs of German prisoners crossing the same beach they had defended hours earlier represent a primary source of the war's rapid reversals. Prisoners taken on D-Day were often young conscripts — many not German at all, but forced labourers from occupied countries drafted into service defending Hitler's Atlantic Wall.</p>
+    </div>
+    <p class="src-tag">Primary Source: North Shore (New Brunswick) Regiment War Diary, June 1944. LAC RG 24. Photograph: German prisoners on Juno Beach, June 1944. LAC / DND.</p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 14 — PROPAGANDA POSTER ANALYSIS
+════════════════════════════════════════════ -->
+<div class="slide" id="s13">
+<div class="lay-split">
+  <div class="img-col">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Theyre_fighting_harder_than_ever_-_are_YOU_helping_enough%3F.jpg/600px-Theyre_fighting_harder_than_ever_-_are_YOU_helping_enough%3F.jpg" alt="Canadian wartime propaganda poster 1944" />
+    <div class="photo-credit">PRIMARY SOURCE: Canadian Wartime Information Board propaganda poster, c. 1944. <span class="source-ref">LAC / Canadian War Museum Archives.</span></div>
+  </div>
+  <div class="txt-col">
+    <span class="overline-sm">Primary Source — Wartime Information Board Poster, c. 1944</span>
+    <h2 class="slide-h2">The Home Front Responds — <em>Wartime Propaganda</em></h2>
+    <p class="body-text">This government-produced poster was issued after D-Day to sustain war production. The Wartime Information Board (WIB) had to walk a careful line: celebrate D-Day's success to maintain morale, but not so much that Canadians believed the war was essentially won — which might reduce factory output and war bond purchases.</p>
+
+    <div class="artifact">
+      <div class="artifact-header">
+        <div class="type-badge">Government Document</div>
+        <div class="artifact-title">WIB Press Release, 10 June 1944 — LAC RG 36/31</div>
+      </div>
+      <div class="artifact-body">
+        <div class="pull-quote">
+          <blockquote>"The battle for France is not the end of the war. It is the beginning of the end. Canada's effort must be redoubled, not relaxed."</blockquote>
+          <cite>— Wartime Information Board press release, June 10, 1944. Library and Archives Canada, RG 36/31.</cite>
+        </div>
+      </div>
+    </div>
+
+    <div class="analysis">
+      <div class="al">Primary Source Analysis</div>
+      <p>The poster's direct appeal to guilt — "are YOU helping enough?" — reflects a shift from recruitment messaging to production messaging. The soldier in the image is now in France; the civilian's role is to keep him supplied. Note the phrase "fighting harder than ever" — the government needed workers to believe the war was getting more difficult, not easier, so that output would be maintained.</p>
+    </div>
+    <p class="src-tag">Primary Source: Wartime Information Board Poster, c. 1944. Library and Archives Canada / Canadian War Museum. Press Release: LAC RG 36/31.</p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 15 — ARCHIVAL FOOTAGE & FILM
+════════════════════════════════════════════ -->
+<div class="slide" id="s14">
+<div class="s-scroll">
+<div class="lay-doc">
+<div class="doc-inner">
+  <span class="overline-sm">Primary Source — Archival Film, CBC Archives &amp; National Film Board</span>
+  <h2 class="slide-h2">D-Day on Film — <em>Archival Footage</em></h2>
+  <p class="body-text">Canadian Army Film and Photo Unit (AFPU) cameramen — equipped with 16mm movie cameras — accompanied the invasion force. Their footage, alongside CBC Radio broadcasts from D-Day, constitutes primary source film evidence of the invasion. Some footage was suppressed; what survived is invaluable.</p>
+
+  <div class="artifact">
+    <div class="artifact-header">
+      <div class="type-badge">CBC Radio Broadcast</div>
+      <div class="artifact-title">D-Day Broadcast, 6 June 1944 — CBC Archives</div>
+    </div>
+    <div class="artifact-body">
+      <div class="pull-quote">
+        <blockquote>"This is the BBC. Here is the news. D-Day has come. Early this morning the Allies began the assault on the north-western face of Hitler's European fortress..."</blockquote>
+        <cite>— BBC Overseas Service, 6 June 1944, relayed by CBC. CBC Radio Archives.</cite>
+      </div>
+      <a class="ps-link" href="https://www.cbc.ca/archives/topic/d-day-the-battle-for-normandy" target="_blank">↗ CBC Archives: D-Day — The Battle for Normandy (original recordings &amp; footage)</a>
+    </div>
+  </div>
+
+  <div class="artifact">
+    <div class="artifact-header">
+      <div class="type-badge">National Film Board</div>
+      <div class="artifact-title">NFB Documentary Archive — Canada &amp; D-Day</div>
+    </div>
+    <div class="artifact-body">
+      <p class="body-text" style="font-size:0.8rem;">The National Film Board of Canada's wartime documentary unit produced several films covering the Normandy campaign. These films — created to be shown to Canadian audiences — are themselves primary sources of how the government wanted D-Day to be understood by the public.</p>
+      <a class="ps-link" href="https://www.nfb.ca/film/world_in_action_invincible_summer/" target="_blank">↗ NFB: Wartime documentary archive (D-Day era)</a>
+    </div>
+  </div>
+
+  <div class="artifact">
+    <div class="artifact-header">
+      <div class="type-badge">Canadian War Museum</div>
+      <div class="artifact-title">Online D-Day Collection</div>
+    </div>
+    <div class="artifact-body">
+      <a class="ps-link" href="https://www.warmuseum.ca/the-second-world-war/battles-and-campaigns/d-day-and-the-battle-of-normandy/" target="_blank">↗ Canadian War Museum — D-Day &amp; Battle of Normandy (primary source documents &amp; artefacts)</a><br>
+      <a class="ps-link" href="https://www.warmuseum.ca/collections-research/" target="_blank">↗ Canadian War Museum — Online Collections (search primary sources)</a>
+    </div>
+  </div>
+
+  <div class="analysis">
+    <div class="al">The Problem with Wartime Film</div>
+    <p>AFPU footage was subject to strict military censorship before any public release. Scenes of graphic casualties, tactical confusion, friendly fire, or military failure were cut. What appeared in Canadian cinemas in 1944 was an edited, optimistic version of D-Day. Historians must always compare film evidence against written records to understand what was left out — and why.</p>
+  </div>
+  <p class="src-tag">Primary Sources: Canadian Army Film and Photo Unit (AFPU) footage, June 1944. Library and Archives Canada. CBC Radio Archives (available online at cbc.ca/archives). NFB Film Archive (nfb.ca).</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 16 — 9th BRIGADE SECOND WAVE
+════════════════════════════════════════════ -->
+<div class="slide" id="s15">
+<div class="s-scroll">
+<div class="lay-doc">
+<div class="doc-inner">
+  <span class="overline-sm">Primary Source — War Diary Records, 9th Canadian Infantry Brigade</span>
+  <h2 class="slide-h2">The 9th Brigade — <em>The Second Wave's Frustration</em></h2>
+  <p class="body-text">The 9th Canadian Infantry Brigade landed from 1140 Hours onward — hours after the initial assault. Their task was to pass through the 7th and 8th Brigades and drive toward Caen and Carpiquet airfield. Instead, they found the beach still congested and towns not yet cleared.</p>
+
+  <table class="data-table">
+    <thead>
+      <tr><th>Regiment</th><th>Landed</th><th>Men</th><th>Casualties</th><th>Inland</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Highland Light Infantry</td><td>~1140</td><td class="hi">723</td><td>0</td><td>~5.5km</td></tr>
+      <tr><td>SD&amp;G Highlanders</td><td>1220</td><td class="hi">733</td><td>13</td><td>~6km</td></tr>
+      <tr><td>North Nova Scotia Highlanders</td><td>~1140</td><td class="hi">757</td><td>10</td><td>13.5km</td></tr>
+    </tbody>
+  </table>
+
+  <div class="arch-photo">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Canadians_advance_inland_Normandy_1944.jpg/1000px-Canadians_advance_inland_Normandy_1944.jpg" alt="Canadian troops advancing inland Normandy 1944" />
+    <div class="photo-label">PRIMARY SOURCE: Canadian infantry advancing inland from Juno Beach, June 1944. <span class="source-ref">Library and Archives Canada / DND.</span></div>
+  </div>
+
+  <div class="pull-quote">
+    <blockquote>"1655 Hours — Finally began moving from Bernières. Town still blocked by vehicles and civilian crowds celebrating liberation. Movement impossible earlier."</blockquote>
+    <cite>— Stormont, Dundas &amp; Glengarry Highlanders War Diary, 6 June 1944. Library and Archives Canada, RG 24.</cite>
+  </div>
+
+  <div class="analysis">
+    <div class="al">Analysis — The Carpiquet Failure</div>
+    <p>The 9th Brigade's near-zero D-Day casualties mask a strategic failure: Carpiquet airfield — their D-Day objective — was not reached. This failure set the conditions for six weeks of brutal fighting around Caen that summer, costing thousands more lives. The War Diaries document the cumulative delays with painful precision: congestion, uncleared towns, traffic, and eventually, darkness.</p>
+  </div>
+  <p class="src-tag">Primary Source: 9th Canadian Infantry Brigade War Diaries, June 1944. Library and Archives Canada, RG 24, Vols. 15184–15202. Photograph: LAC / DND.</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 17 — FULL REGIMENT DATA TABLE
+════════════════════════════════════════════ -->
+<div class="slide" id="s16">
+<div class="s-scroll">
+<div class="lay-doc">
+<div class="doc-inner">
+  <span class="overline-sm">Primary Source Compilation — All Regimental War Diaries</span>
+  <h2 class="slide-h2">The Human Cost — <em>D-Day by the Numbers</em></h2>
+  <p class="body-text">These figures are drawn directly from regimental War Diaries now held at Library and Archives Canada. They represent the raw human arithmetic of June 6, 1944 — numbers that correspond to individual Canadians, each with a name recorded in the CWGC database.</p>
+
+  <table class="data-table">
+    <thead>
+      <tr><th>Regiment</th><th>Brigade</th><th>Killed</th><th>Wounded</th><th>Total</th><th>Sector</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Royal Winnipeg Rifles</td><td>7th</td><td>57</td><td>71</td><td class="hi">128</td><td>Mike</td></tr>
+      <tr><td>Regina Rifle Regiment</td><td>7th</td><td>44</td><td>64</td><td class="hi">108</td><td>Nan Green</td></tr>
+      <tr><td>1st Bn. Canadian Scottish</td><td>7th</td><td>22</td><td>61</td><td class="hi">83</td><td>Mike</td></tr>
+      <tr><td>Queen's Own Rifles</td><td>8th</td><td>61</td><td>82</td><td class="hi">143</td><td>Nan White</td></tr>
+      <tr><td>North Shore Regt.</td><td>8th</td><td>~48</td><td>~76</td><td class="hi">124</td><td>Nan Red</td></tr>
+      <tr><td>Le Rég. de la Chaudière</td><td>8th</td><td>19</td><td>87</td><td class="hi">106</td><td>Nan White</td></tr>
+      <tr><td>1st Hussars</td><td>Armd.</td><td>22</td><td>21</td><td class="hi">43</td><td>Mike</td></tr>
+      <tr><td>Fort Garry Horse</td><td>Armd.</td><td>~12</td><td>~13</td><td class="hi">25</td><td>Nan</td></tr>
+      <tr><td>Highland Light Infantry</td><td>9th</td><td>0</td><td>0</td><td class="hi">0</td><td>Nan (2nd wave)</td></tr>
+      <tr><td>SD&amp;G Highlanders</td><td>9th</td><td>1</td><td>12</td><td class="hi">13</td><td>Nan (2nd wave)</td></tr>
+      <tr><td>North Nova Scotia Highlanders</td><td>9th</td><td>4</td><td>6</td><td class="hi">10</td><td>Nan (2nd wave)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="stats s2" style="margin-top:1rem;">
+    <div class="stat"><div class="n">~359</div><div class="l">Total Canadians Killed</div></div>
+    <div class="stat"><div class="n">~715</div><div class="l">Total Wounded</div></div>
+  </div>
+
+  <div class="analysis">
+    <div class="al">Context</div>
+    <p>Canada's D-Day casualties, while staggering, were lower than feared (pre-invasion planners estimated up to 3,000 killed). Critically, Canadian forces achieved deeper inland penetration than any other Allied beach — a result of lessons learned at Dieppe, effective armoured support, and the courage of individual soldiers pressing forward despite devastating fire.</p>
+  </div>
+  <p class="src-tag">Primary Sources: Individual Regimental War Diaries, June 1944. LAC RG 24. Verified against: C.P. Stacey, <em>Official History of the Canadian Army, Vol. III: The Victory Campaign</em> (Ottawa, 1960). CWGC casualty records: <a href="https://www.cwgc.org" target="_blank" style="color:var(--gold)">cwgc.org</a></p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 18 — BÉNY-SUR-MER CEMETERY (LEGACY)
+════════════════════════════════════════════ -->
+<div class="slide" id="s17">
+<div class="lay-hero">
+  <div class="bg" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Beny-sur-Mer_Canadian_War_Cemetery.jpg/1280px-Beny-sur-Mer_Canadian_War_Cemetery.jpg')"></div>
+  <div class="overlay"></div>
+  <div class="h-content">
+    <span class="overline-sm">Primary Source — Commonwealth War Graves Commission</span>
+    <h1 class="slide-h1">Bény-sur-Mer — <em>The Lasting Record</em></h1>
+    <p class="body-text">The Bény-sur-Mer Canadian War Cemetery near Reviers, Normandy, holds 2,049 graves — the majority of the Canadians who fell on D-Day and in the early Battle of Normandy. The cemetery itself is a primary source: each headstone records a name, regiment, age, and date of death, creating a permanent physical record of individual sacrifice.</p>
+    <p class="body-text">The Commonwealth War Graves Commission maintains a searchable database of every individual buried here — cross-referenceable with regimental war diaries to connect each name to a specific moment in the primary record.</p>
+    <div style="margin-top:1rem;">
+      <a class="ps-link" href="https://www.cwgc.org/find-records/find-war-dead/casualty-details/" target="_blank" style="font-size:0.82rem; border:1px solid rgba(201,150,42,0.4); padding:0.4rem 0.9rem; display:inline-block;">↗ Search names at CWGC.org — Bény-sur-Mer</a>
+    </div>
+    <p class="src-tag" style="margin-top:1.5rem;">Primary Source: Bény-sur-Mer Canadian War Cemetery. Commonwealth War Graves Commission. Photograph: CWGC / Wikimedia Commons.</p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 19 — CANADIAN WAR MUSEUM ARTEFACTS
+════════════════════════════════════════════ -->
+<div class="slide" id="s18">
+<div class="s-scroll">
+<div class="lay-doc">
+<div class="doc-inner">
+  <span class="overline-sm">Primary Source — Museum Artefacts &amp; Online Collections</span>
+  <h2 class="slide-h2">The Physical Record — <em>D-Day Artefacts</em></h2>
+  <p class="body-text">Beyond documents and photographs, D-Day produced thousands of physical artefacts: weapons, equipment, uniforms, personal effects, and vehicles. The Canadian War Museum and Juno Beach Centre hold significant collections of these primary material sources, many accessible online.</p>
+
+  <div class="two-col">
+    <div>
+      <div class="artifact">
+        <div class="artifact-header">
+          <div class="type-badge">Museum Collection</div>
+          <div class="artifact-title">Canadian War Museum — Ottawa</div>
+        </div>
+        <div class="artifact-body">
+          <p style="font-size:0.8rem;line-height:1.7;color:rgba(212,184,150,0.8);">The CWM holds D-Day artefacts including Canadian infantryman's kit, battle dress uniforms, weapons, maps, unit pennants, and the original War Diaries. Their online collection is searchable and growing.</p>
+          <a class="ps-link" href="https://www.warmuseum.ca/collections-research/" target="_blank">↗ CWM Online Collections</a><br>
+          <a class="ps-link" href="https://www.warmuseum.ca/the-second-world-war/battles-and-campaigns/d-day-and-the-battle-of-normandy/" target="_blank">↗ CWM — D-Day Exhibit Online</a>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="artifact">
+        <div class="artifact-header">
+          <div class="type-badge">On-Site Museum</div>
+          <div class="artifact-title">Juno Beach Centre — Courseulles-sur-Mer</div>
+        </div>
+        <div class="artifact-body">
+          <p style="font-size:0.8rem;line-height:1.7;color:rgba(212,184,150,0.8);">Canada's only museum in Normandy, built with Canadian donations and opened 2003. Holds primary-source artefacts, personal effects of Canadian soldiers, and provides direct access to the beach itself — where remnants of the Atlantic Wall are still visible at low tide.</p>
+          <a class="ps-link" href="https://www.junobeach.org/en/" target="_blank">↗ Juno Beach Centre — Official Site</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="artifact" style="margin-top:1rem;">
+    <div class="artifact-header">
+      <div class="type-badge">Archives</div>
+      <div class="artifact-title">Library and Archives Canada — Full War Diary Database</div>
+    </div>
+    <div class="artifact-body">
+      <p style="font-size:0.8rem;line-height:1.7;color:rgba(212,184,150,0.8);">The complete collection of Canadian WWII War Diaries — the primary source foundation of this exhibit — is held at Library and Archives Canada and is partially digitized and searchable online. This is the single most important archive for researching Canada's WWII military experience.</p>
+      <a class="ps-link" href="https://www.bac-lac.gc.ca/eng/discover/military-heritage/second-world-war/Pages/second-world-war.aspx" target="_blank">↗ Library and Archives Canada — WWII Military Heritage</a><br>
+      <a class="ps-link" href="https://www.bac-lac.gc.ca/eng/discover/military-heritage/second-world-war/unit-war-diaries/Pages/files.aspx" target="_blank">↗ LAC — Unit War Diaries (digitized, searchable)</a>
+    </div>
+  </div>
+
+  <div class="analysis">
+    <div class="al">Primary vs. Secondary Sources</div>
+    <p>The war diaries, photographs, letters, and artefacts in these collections are primary sources — created during the events themselves. Histories like Stacey's <em>Official History</em> or Bercuson's <em>Battalion of Heroes</em> are secondary sources — created afterward by historians interpreting the primary record. This exhibit has drawn on both, but always anchored its claims in the primary sources directly.</p>
+  </div>
+  <p class="src-tag">Sources: Canadian War Museum (warmuseum.ca), Juno Beach Centre (junobeach.org), Library and Archives Canada (bac-lac.gc.ca).</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 20 — CONCLUSION
+════════════════════════════════════════════ -->
+<div class="slide" id="s19">
+<div class="lay-hero">
+  <div class="bg" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Canadians_march_through_Courseulles-sur-Mer.jpg/1200px-Canadians_march_through_Courseulles-sur-Mer.jpg')"></div>
+  <div class="overlay"></div>
+  <div class="h-content">
+    <span class="overline-sm">Conclusion</span>
+    <h1 class="slide-h1">Canada at <em>Juno Beach</em><br>— Legacy &amp; Memory</h1>
+    <p class="body-text">June 6, 1944 cost Canada 359 dead, 715 wounded, and countless others psychologically scarred for life. In return, Canadian forces cleared their entire assault sector, advanced further inland than any other Allied nation, and established the bridgehead from which Normandy — and ultimately Western Europe — would be liberated.</p>
+    <p class="body-text">The primary sources examined in this exhibit — War Diaries, letters, photographs, maps, propaganda, oral histories — each reveal a different facet of that day's experience. No single source tells the whole story. Together, they bring us as close as documents can to what it was to land on Juno Beach on June 6, 1944.</p>
+    <div class="pull-quote" style="margin-top:1rem; background:rgba(122,46,26,0.15);">
+      <blockquote>"They didn't do it for glory. Most of them didn't even think of themselves as heroes. They were doing a job that had to be done, for a country they believed in, and for the friends beside them."</blockquote>
+      <cite>— Veterans Affairs Canada, <em>D-Day and the Battle of Normandy</em>, 2004.</cite>
+    </div>
+    <p class="src-tag" style="margin-top:1.5rem;">This exhibit draws on primary sources held at: Library and Archives Canada; the Canadian War Museum; the Imperial War Museum, London; the Commonwealth War Graves Commission; the National Archives (UK); the U.S. National Archives (NARA); and the Bundesarchiv (Germany).</p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 21 — CITATIONS
+════════════════════════════════════════════ -->
+<div class="slide" id="s20">
+<div class="s-scroll">
+<div class="lay-doc">
+<div class="doc-inner">
+  <span class="overline-sm">Full Primary Source Citations</span>
+  <h2 class="slide-h2">Works Cited — <em>Primary Sources</em></h2>
+  <ul class="cit-list">
+    <li><div class="ctype">Archival War Diaries</div>War Diaries — 7th Canadian Infantry Brigade (Royal Winnipeg Rifles, Regina Rifles, 1st Bn. Canadian Scottish), June 1944. Library and Archives Canada (LAC), RG 24, Vols. 14091–14117. <a href="https://www.bac-lac.gc.ca/eng/discover/military-heritage/second-world-war/unit-war-diaries/Pages/files.aspx" target="_blank">↗ bac-lac.gc.ca</a></li>
+    <li><div class="ctype">Archival War Diaries</div>War Diaries — 8th Canadian Infantry Brigade (Queen's Own Rifles, Le Rég. de la Chaudière, North Shore Regt.), June 1944. LAC, RG 24, Vols. 15069–15268.</li>
+    <li><div class="ctype">Archival War Diaries</div>War Diaries — 9th Canadian Infantry Brigade (HLI, SD&amp;G Highlanders, North Nova Scotia Highlanders), June 1944. LAC, RG 24, Vols. 15184–15202.</li>
+    <li><div class="ctype">Archival War Diaries</div>War Diaries — 1st Hussars (6th Armoured Regt.) and Fort Garry Horse (10th Canadian Armoured Regt.), June 1944. LAC, RG 24.</li>
+    <li><div class="ctype">Operational Report</div>Canadian Military Headquarters Historical Report No. 146, "The Assault Landing at Juno Beach, 6 June 1944." CMHQ, London, 1945. Library and Archives Canada.</li>
+    <li><div class="ctype">Photograph — Primary</div>Sargent, Robert F. (U.S. Coast Guard). "Into the Jaws of Death." 6 June 1944. National Archives and Records Administration (NARA), Washington, D.C. 26-G-2343. (Slides 1, 10)</li>
+    <li><div class="ctype">Photograph — Primary</div>RAF Aerial Reconnaissance Photograph — Bernières-sur-Mer, Juno Beach, 6 June 1944. Imperial War Museum, London. IWM C 4463. (Slide 5)</li>
+    <li><div class="ctype">Photograph — Primary</div>Canadian soldiers at Courseulles-sur-Mer, June 1944. Library and Archives Canada, PA-131438. (Slides 7, 20)</li>
+    <li><div class="ctype">Photograph — Primary</div>Queen's Own Rifles landing, Bernières-sur-Mer, 6 June 1944. Library and Archives Canada, PA-132651. (Slide 8)</li>
+    <li><div class="ctype">Photograph — Primary</div>Le Régiment de la Chaudière at Bernières-sur-Mer, 6 June 1944. Library and Archives Canada, PA-132798. (Slide 12)</li>
+    <li><div class="ctype">Photograph — Primary</div>HMS Warspite bombarding Normandy coast, 6 June 1944. Imperial War Museum, London. IWM A 23940. (Slide 10)</li>
+    <li><div class="ctype">Photograph — Primary</div>German beach obstacles, Atlantic Wall, c. 1943–44. Bundesarchiv (German Federal Archives). Bild 101I-291-1213-09 and 101I-291-1213-04. (Slide 4)</li>
+    <li><div class="ctype">Map — Primary</div>"Neptune" Allied Operational Assault Map, Juno Beach, June 1944. Imperial War Museum, London. IWM MH 3660. (Slide 3)</li>
+    <li><div class="ctype">Personal Correspondence</div>Letters — Canadian soldiers, pre- and post-D-Day, June 1944. Library and Archives Canada, MG 30 personal papers series. (Slide 11)</li>
+    <li><div class="ctype">Oral History</div>Veterans Affairs Canada Oral History Collection, 1994 (recordings of D-Day veterans). Available: <a href="https://www.veterans.gc.ca/eng/remembrance/those-who-served/oral-history-videos" target="_blank">↗ veterans.gc.ca</a>. (Slides 7, 11)</li>
+    <li><div class="ctype">Propaganda Poster</div>Wartime Information Board, Government of Canada. Propaganda poster, c. 1944. Library and Archives Canada / Canadian War Museum Archives. WIB Press Release, 10 June 1944. LAC, RG 36/31. (Slide 14)</li>
+    <li><div class="ctype">Film / Audio</div>Canadian Army Film and Photo Unit (AFPU) footage, Juno Beach, June 1944. Library and Archives Canada. (Slide 15)</li>
+    <li><div class="ctype">Radio Broadcast</div>CBC Radio / BBC Overseas Service, 6 June 1944. CBC Archives: <a href="https://www.cbc.ca/archives/topic/d-day-the-battle-for-normandy" target="_blank">↗ cbc.ca/archives</a>. (Slide 15)</li>
+    <li><div class="ctype">Casualty Records</div>Commonwealth War Graves Commission — Bény-sur-Mer Canadian War Cemetery. CWGC casualty database: <a href="https://www.cwgc.org" target="_blank">↗ cwgc.org</a>. (Slides 18, 17)</li>
+    <li><div class="ctype">German Documents</div>German Army Engineer Obstacle Reports, Normandy, 1944. National Archives (UK), WO 205/532. (Slide 4)</li>
+    <li><div class="ctype">Secondary (for analysis only)</div>Stacey, C.P. <em>Official History of the Canadian Army in the Second World War, Vol. III: The Victory Campaign.</em> Ottawa: Queen's Printer, 1960.</li>
+    <li><div class="ctype">Online Museum / Archive</div>Juno Beach Centre: <a href="https://www.junobeach.org/en/" target="_blank">↗ junobeach.org</a> — Canadian War Museum: <a href="https://www.warmuseum.ca" target="_blank">↗ warmuseum.ca</a> — Library &amp; Archives Canada: <a href="https://www.bac-lac.gc.ca" target="_blank">↗ bac-lac.gc.ca</a></li>
+  </ul>
+</div>
+</div>
+</div>
+</div>
+
+  </div><!-- end slideArea -->
+
+  <div id="bottomnav">
+    <button class="nav-btn" id="prevBtn" onclick="go(-1)">← PREV</button>
+    <div class="dots-row" id="dotsRow"></div>
+    <button class="nav-btn" id="nextBtn" onclick="go(1)">NEXT →</button>
+  </div>
+</div><!-- end exhibit -->
+
+<script>
+const TOTAL = 21;
+let cur = 0;
+
+function launch() {
+  document.getElementById('intro').classList.add('out');
+  setTimeout(() => {
+    document.getElementById('intro').style.display = 'none';
+    document.getElementById('exhibit').classList.add('on');
+    buildDots();
+    updateNav();
+  }, 650);
+}
+
+function buildDots() {
+  const row = document.getElementById('dotsRow');
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' on' : '');
+    d.onclick = () => goTo(i);
+    row.appendChild(d);
+  }
+}
+
+function goTo(idx) {
+  document.getElementById('s' + cur).classList.remove('active');
+  document.querySelectorAll('.dot')[cur].classList.remove('on');
+  cur = idx;
+  const slide = document.getElementById('s' + cur);
+  slide.classList.add('active');
+  // scroll to top
+  const sc = slide.querySelector('.s-scroll, .txt-col');
+  if (sc) sc.scrollTop = 0;
+  document.querySelectorAll('.dot')[cur].classList.add('on');
+  document.getElementById('slideInfo').innerHTML = '<em>' + (cur + 1) + '</em> / ' + TOTAL;
+  updateNav();
+}
+
+function go(dir) {
+  const n = cur + dir;
+  if (n >= 0 && n < TOTAL) goTo(n);
+}
+
+function updateNav() {
+  document.getElementById('prevBtn').disabled = cur === 0;
+  document.getElementById('nextBtn').disabled = cur === TOTAL - 1;
+}
+
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('exhibit').classList.contains('on')) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(-1);
+});
+</script>
+</body>
+</html>
